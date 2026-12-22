@@ -63,7 +63,7 @@ Future<Recipe> importRecipeFromUrl(
   if (imageUrl != null) {
     try {
       final imgUri = uri.resolve(imageUrl);
-      final bytes = await _downloadBytes(imgUri, s);
+      final bytes = await _downloadBytes(imgUri, s, maxBytes: _maxImageBytes);
       final small = await shrinkPhoto(bytes);
       imagePath = small != null
           ? await store.importImageBytes(small.bytes, small.ext)
@@ -86,6 +86,15 @@ Future<Recipe> importRecipeFromUrl(
 
 // ------------------------------------------------------------ sťahovanie
 
+/// Strop pre stiahnutú stránku. Receptová stránka má aj s obrázkami v kóde
+/// bežne do 1 MB; väčší súbor je omyl v odkaze a zbytočne zaberá pamäť.
+const _maxPageBytes = 5 * 1024 * 1024;
+
+/// Strop pre stiahnutú fotku. Fotka z receptovej stránky máva 100 – 500 kB,
+/// veľká titulná fotka 2 – 3 MB. Čo je väčšie, radšej nesťahujeme –
+/// recept sa načíta bez fotky a dá sa pridať ručne.
+const _maxImageBytes = 8 * 1024 * 1024;
+
 Uri _parseUrl(String raw, S s) {
   var url = raw.trim();
   if (url.isEmpty) throw WebImportException(s.webEnterLink);
@@ -95,11 +104,21 @@ Uri _parseUrl(String raw, S s) {
   return uri;
 }
 
-Future<Uint8List> _downloadBytes(Uri uri, S s) async {
+Future<Uint8List> _downloadBytes(Uri uri, S s, {required int maxBytes}) async {
+  void checkSize(int length) {
+    if (length > maxBytes) {
+      throw WebImportException(s.webTooLarge(maxBytes ~/ (1024 * 1024)));
+    }
+  }
+
   // Vo webovej verzii sťahuje stránku samotný prehliadač. Väčšina stránok to
   // cudzej apke nepovolí (ochrana CORS) – vtedy to skončí chybou a používateľ
   // dostane ponuku vložiť recept cez AI alebo ako text.
-  if (kIsWeb) return fetchBytes('$uri');
+  if (kIsWeb) {
+    final bytes = await fetchBytes('$uri');
+    checkSize(bytes.length);
+    return bytes;
+  }
   final client = HttpClient()..connectionTimeout = const Duration(seconds: 15);
   try {
     final req = await client.getUrl(uri);
@@ -111,9 +130,12 @@ Future<Uint8List> _downloadBytes(Uri uri, S s) async {
     if (res.statusCode < 200 || res.statusCode >= 300) {
       throw WebImportException(s.webHttpError(res.statusCode));
     }
+    // Veľkosť zo servera (keď ju pošle) aj priebežne počas sťahovania.
+    checkSize(res.contentLength < 0 ? 0 : res.contentLength);
     final builder = BytesBuilder(copy: false);
     await for (final chunk in res.timeout(const Duration(seconds: 30))) {
       builder.add(chunk);
+      checkSize(builder.length);
     }
     return builder.takeBytes();
   } finally {
@@ -123,7 +145,7 @@ Future<Uint8List> _downloadBytes(Uri uri, S s) async {
 
 Future<String> _download(Uri uri, S s) async {
   try {
-    final bytes = await _downloadBytes(uri, s);
+    final bytes = await _downloadBytes(uri, s, maxBytes: _maxPageBytes);
     return utf8.decode(bytes, allowMalformed: true);
   } on WebImportException {
     rethrow;

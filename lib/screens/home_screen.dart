@@ -29,7 +29,7 @@ const kWideLayout = 900.0;
 const kSplashMinDuration = Duration(milliseconds: 650);
 
 /// Verzia vypísaná v dialógu „O aplikácii“ (drž ju zhodnú s pubspec.yaml).
-const kAppVersion = '1.1.0';
+const kAppVersion = '1.2.0';
 
 /// Text na vyhľadávanie (bez diakritiky) – počíta sa raz pre každý recept.
 final _searchText = Expando<String>('searchText');

@@ -130,6 +130,8 @@ abstract class S {
   String get loading;
   String get loadFromLink;
   String get createFromText;
+  String get pasteFromClipboard;
+  String get clipboardEmpty;
   String get linkLabel;
   String get loadIntro;
   String get writeRecipeManually;
@@ -158,6 +160,7 @@ abstract class S {
   String get webEnterLink;
   String get webInvalidLink;
   String webHttpError(int code);
+  String webTooLarge(int mb);
   String get webOffline;
   String get webBlockedByBrowser;
   String webDownloadFailed(Object e);
@@ -406,6 +409,10 @@ class SSk extends S {
   @override
   String get createFromText => 'Vytvoriť recept z textu';
   @override
+  String get pasteFromClipboard => 'Vložiť zo schránky';
+  @override
+  String get clipboardEmpty => 'V schránke nie je žiadny text.';
+  @override
   String get linkLabel => 'Odkaz na recept (nepovinné)';
   @override
   String get loadIntro =>
@@ -488,6 +495,8 @@ Pravidlá:
   String get webEnterLink => 'Zadaj odkaz na recept.';
   @override
   String get webInvalidLink => 'Toto nie je platný odkaz.';
+  @override
+  String webTooLarge(int mb) => 'Stránka je príliš veľká (viac ako $mb MB).';
   @override
   String webHttpError(int code) => 'Stránka vrátila chybu $code.';
   @override
@@ -748,6 +757,10 @@ class SEn extends S {
   @override
   String get createFromText => 'Create recipe from text';
   @override
+  String get pasteFromClipboard => 'Paste from clipboard';
+  @override
+  String get clipboardEmpty => 'There is no text in the clipboard.';
+  @override
   String get linkLabel => 'Recipe link (optional)';
   @override
   String get loadIntro =>
@@ -830,6 +843,8 @@ Rules:
   String get webEnterLink => 'Enter a link to the recipe.';
   @override
   String get webInvalidLink => 'This is not a valid link.';
+  @override
+  String webTooLarge(int mb) => 'The page is too large (more than $mb MB).';
   @override
   String webHttpError(int code) => 'The page returned error $code.';
   @override

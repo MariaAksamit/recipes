@@ -38,11 +38,14 @@ prechádza po jednotlivých obrazovkách.
 
 ### Inštalácia
 
-**Windows** — v časti [Releases](../../releases) stiahni ZIP, rozbaľ ho celý
-a spusti `recepty.exe`. Program nie je podpísaný certifikátom, takže Windows
-pri prvom spustení ukáže hlášku SmartScreen: *Ďalšie informácie → Spustiť aj tak*.
-Súbor `recepty.exe` sa musí spúšťať z rozbaleného priečinka — bez súborov,
-ktoré sú vedľa neho, sa nespustí.
+**Windows** — v časti [Releases](../../releases) stiahni súbor
+`moje-recepty-<verzia>-setup.exe` a spusti ho. Inštalátor nie je podpísaný
+certifikátom, takže Windows pri prvom spustení ukáže hlášku SmartScreen:
+*Ďalšie informácie → Spustiť aj tak*. Program sa nainštaluje so zástupcom
+v ponuke Štart a odinštaluje sa bežne cez *Nastavenia → Aplikácie*.
+
+Ďalšie verzie stačí nainštalovať cez predchádzajúcu — inštalátor si priečinok
+pamätá a recepty aj fotky v ňom ostanú nedotknuté.
 
 **Android** — v časti [Releases](../../releases) stiahni súbor `.apk` a otvor ho
 v telefóne. Android sa spýta, či povoliť inštaláciu z tohto zdroja — treba
@@ -171,6 +174,21 @@ sama po každom pushi do `main`.
 | `android/` | nastavenie Android apky (ID `com.theemis.recepty`, ikona, podpis) |
 | `.github/workflows/` | nasadenie webu na Pages a build APK k vydaniu |
 
+### Nekomerčná a offline
+
+Aplikácia je nekomerčná — nepredáva sa, neobsahuje reklamy, nákupy v aplikácii
+ani platenú podporu. Nemá backend ani používateľské účty: recepty aj fotky
+zostávajú v zariadení a neodosielajú sa nikam. Sieť sa použije jedine vtedy,
+keď recept pridáš z odkazu na webovú stránku, alebo keď si odkaz sám otvoríš
+v prehliadači.
+
+Preto sa na ňu nevzťahuje Cyber Resilience Act (nariadenie EÚ 2024/2847), ktorý
+mieri na komerčne šírené produkty s dátovým pripojením. Keby k apke niekedy
+pribudli reklamy, platby, účty, cloudová synchronizácia, analytika alebo
+crash reporting, toto prestane platiť a s tým prídu povinnosti okolo
+bezpečnostných aktualizácií — vrátane podpory v dĺžke spravidla piatich rokov.
+Poznámka je tu preto, aby bolo pri takom rozhodnutí vidieť, čo sa mení.
+
 ### Autor
 
 Dizajn a vývoj **Theemis**.
@@ -210,10 +228,14 @@ you move between separate screens.
 
 ### Install
 
-**Windows** — download the ZIP from [Releases](../../releases), extract the whole
-folder and run `recepty.exe`. The program is not code-signed, so Windows shows a
-SmartScreen prompt on first run: *More info → Run anyway*. `recepty.exe` must be
-started from the extracted folder — it will not run without the files next to it.
+**Windows** — download `moje-recepty-<version>-setup.exe` from
+[Releases](../../releases) and run it. The installer is not code-signed, so
+Windows shows a SmartScreen prompt on first run: *More info → Run anyway*. The
+app gets a Start menu shortcut and uninstalls the usual way through
+*Settings → Apps*.
+
+Later versions simply install over the previous one — the installer remembers
+the folder, and your recipes and photos there stay untouched.
 
 **Android** — download the `.apk` from [Releases](../../releases) and open it on
 the phone. Android will ask you to allow installation from this source, because
@@ -302,6 +324,20 @@ itself on every push to `main`.
 > **Do not run `flutter create` in this folder.** The platform directories
 > (`windows/`, `android/`…) are part of the repository and `flutter create`
 > would overwrite the changes in `windows/runner/`.
+
+### Non-commercial and offline
+
+The app is non-commercial — it is not sold and carries no ads, in-app purchases
+or paid support. It has no backend and no user accounts: recipes and photos stay
+on the device and are never uploaded. The network is used only when you add a
+recipe from a web link, or when you open a link in your browser yourself.
+
+The Cyber Resilience Act (EU Regulation 2024/2847) therefore does not apply; it
+targets commercially distributed products with a data connection. Should the app
+ever gain ads, payments, accounts, cloud sync, analytics or crash reporting, that
+stops being true and the obligations around security updates follow — including a
+support period of normally five years. This note is here so the trade-off is
+visible when that decision comes up.
 
 ### Author
 

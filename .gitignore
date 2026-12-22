@@ -58,3 +58,6 @@ app.*.map.json
 /android/key.properties
 *.jks
 *.keystore
+
+# Inno Setup output
+/dist/

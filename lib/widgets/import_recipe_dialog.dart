@@ -65,6 +65,23 @@ class _ImportRecipeDialogState extends State<ImportRecipeDialog> {
     setState(() => _copied = true);
   }
 
+  /// Vloží text zo schránky do poľa (na mobile sa cez klávesnicu vkladá ťažko).
+  Future<void> _pasteText() async {
+    final s = S.of(context);
+    final data = await Clipboard.getData(Clipboard.kTextPlain);
+    final text = data?.text ?? '';
+    if (!mounted) return;
+    if (text.trim().isEmpty) {
+      setState(() => _textError = s.clipboardEmpty);
+      return;
+    }
+    setState(() {
+      _text.text = text;
+      _text.selection = TextSelection.collapsed(offset: text.length);
+      _textError = null;
+    });
+  }
+
   /// Prázdny recept na ručné vyplnenie (odkaz sa uloží ako zdroj).
   void _manual() {
     final store = StoreScope.read(context);
@@ -100,16 +117,27 @@ class _ImportRecipeDialogState extends State<ImportRecipeDialog> {
     final scheme = theme.colorScheme;
     final s = S.of(context);
     final small = theme.textTheme.bodySmall?.copyWith(color: scheme.outline);
-    // Hlavné (plné) tlačidlo: keď je vložený text, „Vytvoriť recept z textu“,
-    // inak „Načítať z odkazu“.
-    final textFirst = _text.text.trim().isNotEmpty;
-
     final loadIcon = _loading
         ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
         : const Icon(Icons.download);
     final loadLabel = Text(_loading ? s.loading : s.loadFromLink);
     const textIcon = Icon(Icons.playlist_add);
     final textLabel = Text(s.createFromText);
+
+    // Na úzkych obrazovkách (mobil, úzke okno) sa tlačidlá nezmestia vedľa
+    // seba – idú pod seba, na plnú šírku a s medzerami medzi nimi.
+    final narrow = MediaQuery.sizeOf(context).width < 600;
+
+    final textButton = FilledButton.tonalIcon(
+      onPressed: _loading ? null : _fromText,
+      icon: textIcon,
+      label: textLabel,
+    );
+    final linkButton = FilledButton.tonalIcon(
+      onPressed: _loading ? null : _load,
+      icon: loadIcon,
+      label: loadLabel,
+    );
 
     return AlertDialog(
       title: Text(s.loadRecipe),
@@ -198,6 +226,12 @@ class _ImportRecipeDialogState extends State<ImportRecipeDialog> {
                       const SizedBox(height: 14),
                       Text(s.aiStep2, style: theme.textTheme.bodyMedium),
                       const SizedBox(height: 8),
+                      FilledButton.tonalIcon(
+                        onPressed: _loading ? null : _pasteText,
+                        icon: const Icon(Icons.content_paste),
+                        label: Text(s.pasteFromClipboard),
+                      ),
+                      const SizedBox(height: 8),
                       TextField(
                         controller: _text,
                         minLines: 5,
@@ -217,29 +251,34 @@ class _ImportRecipeDialogState extends State<ImportRecipeDialog> {
           ),
         ),
       ),
+      actionsPadding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
       actions: [
-        TextButton(
-          onPressed: _loading ? null : () => Navigator.of(context).pop(),
-          child: Text(s.cancel),
-        ),
-        if (textFirst) ...[
-          FilledButton.icon(
-            onPressed: _loading ? null : _fromText,
-            icon: textIcon,
-            label: textLabel,
+        if (narrow)
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton(
+                  onPressed: _loading ? null : () => Navigator.of(context).pop(),
+                  child: Text(s.cancel),
+                ),
+              ),
+              const SizedBox(height: 12),
+              textButton,
+              const SizedBox(height: 12),
+              linkButton,
+            ],
+          )
+        else ...[
+          TextButton(
+            onPressed: _loading ? null : () => Navigator.of(context).pop(),
+            child: Text(s.cancel),
           ),
-          FilledButton.tonalIcon(
-            onPressed: _loading ? null : _load,
-            icon: loadIcon,
-            label: loadLabel,
-          ),
-        ] else ...[
-          FilledButton.tonalIcon(
-            onPressed: _loading ? null : _fromText,
-            icon: textIcon,
-            label: textLabel,
-          ),
-          FilledButton.icon(onPressed: _loading ? null : _load, icon: loadIcon, label: loadLabel),
+          const SizedBox(width: 8),
+          textButton,
+          const SizedBox(width: 8),
+          linkButton,
         ],
       ],
     );
